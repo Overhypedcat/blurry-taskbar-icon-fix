@@ -48,3 +48,4 @@ The program is written to `target\release\BlurryTaskbarIconFix.exe`.
 
 - The executable is not code-signed, so Windows SmartScreen may warn when it is first opened.
 - Some desktop apps' icons may be drawn from a slightly different source image than after a fresh sign-in. They are equally sharp.
+- Licensed under the [MIT License](LICENSE).
