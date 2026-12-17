@@ -1,6 +1,6 @@
 # Blurry Taskbar Icon Fix
 
-Fixes the blurry pinned icons on the Windows 11 taskbar that appear after connecting a monitor whose scaling differs from the laptop's own screen, or after the PC wakes from sleep.
+Fixes blurry icons on the Windows 11 taskbar, including the network, sound and battery icons, that appear after connecting a monitor whose scaling differs from the laptop's own screen, or after the PC wakes from sleep.
 
 ## Features
 
@@ -14,7 +14,7 @@ Fixes the blurry pinned icons on the Windows 11 taskbar that appear after connec
 
 When the monitors or their scaling change, the Windows 11 taskbar can keep icons it loaded for the previous scaling and place them between pixels. Both make them look soft.
 
-The program waits for Windows to announce a display change, the screen turning on, a resume from sleep or an unlock. Once things have been quiet for 1.5 seconds, it sends the taskbar two standard Windows notices: "icon images have changed" and "the colour theme has changed". The taskbar then loads and places its icons again, with no visible movement. No Windows setting is changed. It repeats this once, 4 seconds later, for monitors that are slow to wake up. The same refresh runs at sign-in and after File Explorer restarts.
+The program waits for Windows to announce a display change, the screen turning on, a resume from sleep or an unlock. Once things have been quiet for 1.5 seconds, it sends the taskbar two standard Windows notices: "icon images have changed" and "the colour theme has changed". The taskbar then loads and places its icons again, with no visible movement. No Windows setting is changed. It repeats this about 5, 20 and 60 seconds after the last change, for monitors and icons that are slow to settle after waking. The same refresh runs at sign-in and after File Explorer restarts.
 
 It is a single Rust executable that calls the Windows API directly.
 

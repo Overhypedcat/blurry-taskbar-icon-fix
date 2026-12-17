@@ -1,11 +1,14 @@
 //! Decisions, free of Windows calls so they can be unit tested.
 
 /// Wait before refresh number `done + 1` after the last sign that the taskbar may be blurred.
-/// The second pass is for monitors that are still waking up during the first.
+/// The second pass is for monitors that are still waking up during the first. The late ones are for
+/// the network, sound and battery icons, which can still be blurred after the first two.
 pub fn next_pass_ms(done: u32) -> Option<u32> {
     match done {
         0 => Some(1_500),
         1 => Some(4_000),
+        2 => Some(15_000),
+        3 => Some(40_000),
         _ => None,
     }
 }
@@ -45,10 +48,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn refreshes_twice_then_rests() {
-        assert!(next_pass_ms(0).is_some());
-        assert!(next_pass_ms(1) > next_pass_ms(0));
-        assert_eq!(next_pass_ms(2), None);
+    fn refreshes_early_and_late_then_rests() {
+        let at: Vec<u32> = (0..).map_while(next_pass_ms).scan(0, |t, ms| { *t += ms; Some(*t) }).collect();
+        assert_eq!(at, [1_500, 5_500, 20_500, 60_500]);
+        assert_eq!(next_pass_ms(u32::MAX), None);
     }
 
     #[test]

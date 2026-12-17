@@ -23,6 +23,7 @@ Background program that refreshes Windows 11 taskbar icons after display changes
 - After Modern Standby the monitors can look unchanged while the icons are blurred, so every display, wake and unlock event triggers a refresh; never skip one because the displays look the same.
 - Explorer's system DPI is fixed when its process starts. After docking at a lower scaling, desktop apps' icons therefore come from another source image than after an Explorer restart, but they are sharp after the refresh.
 - `SHCNE_UPDATEIMAGE` (-1) sharpens app icons but not Task View; `ImmersiveColorSet` sharpens Task View and Store apps only. Both are needed.
+- The network, sound and battery icons can still be blurred (drawn a fraction of a pixel off) 40 seconds after waking, when the 1.5 s and 5.5 s refreshes should be over. `ImmersiveColorSet` sent about a minute after waking sharpened them, and it does not change icons that are already sharp. What blurs them, and when, is not known; the late refreshes (20.5 s and 60.5 s) are there to cover it.
 - `SHCNE_ASSOCCHANGED` and the `WindowMetrics` broadcast do not fix the blur. Flipping `IconSizePreference` does, but visibly, and unreliably when flipped back at once.
 - To reproduce: show only on the laptop screen, restart Explorer there, then extend to a monitor with lower scaling.
 - Broadcasts do not reach message-only windows, so the watcher uses a hidden top-level window.

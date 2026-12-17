@@ -77,7 +77,7 @@ Requirements:
 - in: -
 - does: Waits in the background for anything that can blur the taskbar, then has the icons refreshed
 - trigger: Start, display or scaling change, screen turning on, resume from sleep, unlock, File Explorer restarting
-- result: Two refreshes, 1.5 seconds after the last sign and 4 seconds after that; on failure a warning and retries from 5 seconds up to 5 minutes apart
+- result: Four refreshes, 1.5, 5.5, 20.5 and 60.5 seconds after the last sign; on failure a warning and retries from 5 seconds up to 5 minutes apart
 - tech.runtime: One hidden window in a Rust exe, one copy at a time
 
 ### P7: Installer
@@ -169,7 +169,7 @@ Requirements:
 - S9 question by P6 [Watcher]: Did the taskbar respond?
   - "yes" -> S10
   - "no" -> S12
-- S10 step by P6 [Watcher]: Clears any warning and refreshes once more 4 seconds later, for monitors that wake slowly
+- S10 step by P6 [Watcher]: Clears any warning and refreshes three more times within about a minute, for monitors and icons that settle slowly
 - S11 end by P9 [Windows 11]: The icons are sharp
 - S12 step by P5 [Failure warning]: Shows the reason
 - S13 step by P6 [Watcher]: Waits 5 seconds, doubling up to 5 minutes, then tries again
