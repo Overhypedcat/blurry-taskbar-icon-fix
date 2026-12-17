@@ -4,8 +4,8 @@ fn main() {
     let mut r = winresource::WindowsResource::new();
     r.set("FileDescription", "Blurry Taskbar Icon Fix")
         .set("ProductName", "Blurry Taskbar Icon Fix")
-        .set("FileVersion", "1.0")
-        .set("ProductVersion", "1.0")
+        .set("FileVersion", "1.1")
+        .set("ProductVersion", "1.1")
         .set("OriginalFilename", "BlurryTaskbarIconFix.exe")
         .set_icon("assets/app.ico");
     r.compile().expect("could not embed the icon and version information");

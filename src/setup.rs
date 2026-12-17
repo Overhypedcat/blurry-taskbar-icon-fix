@@ -13,7 +13,7 @@ pub fn message(text: &str, style: MESSAGEBOX_STYLE) -> MESSAGEBOX_RESULT {
     unsafe { MessageBoxW(null_mut(), wide(text).as_ptr(), wide(crate::TITLE).as_ptr(), style | MB_SETFOREGROUND) }
 }
 
-fn folder() -> Result<PathBuf, String> {
+pub fn folder() -> Result<PathBuf, String> {
     std::env::var_os("LOCALAPPDATA").map(|p| PathBuf::from(p).join(NAME)).ok_or("LOCALAPPDATA is not set.".into())
 }
 

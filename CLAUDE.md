@@ -1,15 +1,17 @@
 # Blurry Taskbar Icon Fix
 
-Background program that refreshes Windows 11 taskbar icons after display changes. Public repo: Overhypedcat/blurry-taskbar-icon-fix. Local: C:\Apps\BlurryTaskbarIconFix.
+Background program that refreshes Windows 11 taskbar icons after display changes, waking and unlocking. Public repo: Overhypedcat/blurry-taskbar-icon-fix. Local: C:\Apps\BlurryTaskbarIconFix.
 
 ## Build, test, install
 - `cargo test`, `cargo build --release`. `build.rs` embeds the icon and version info (needs windres or rc.exe).
-- `BlurryTaskbarIconFix.exe` asks to install or remove; `--install`, `--uninstall` do it without asking; `--watch` is the background mode.
+- `BlurryTaskbarIconFix.exe` asks to install or remove; `--install`, `--uninstall` do it without asking; `--watch` is the background mode; `--watch --log` also writes log.txt beside the installed exe.
 
 ## Architecture
 - `src/logic.rs`: pure decisions, unit tested.
-- `src/taskbar.rs`: reads displays, sends the two refresh notices.
-- `src/main.rs`: hidden window, debounce timer, error tray icon.
+- `src/taskbar.rs`: sends the two refresh notices.
+- `src/main.rs`: hidden window, events, debounce timer, error tray icon.
+- `src/log.rs`: optional diagnostic log.
+- `ante.md`: the Ante spec; keep it matching the code.
 - `src/setup.rs`: install, remove. `src/registry.rs`: HKCU access.
 
 ## Decisions
@@ -18,6 +20,7 @@ Background program that refreshes Windows 11 taskbar icons after display changes
 - The name shown in Task Manager must say plainly what the program does.
 
 ## Facts learned
+- After Modern Standby the monitors can look unchanged while the icons are blurred, so every display, wake and unlock event triggers a refresh; never skip one because the displays look the same.
 - Explorer's system DPI is fixed when its process starts. After docking at a lower scaling, desktop apps' icons therefore come from another source image than after an Explorer restart, but they are sharp after the refresh.
 - `SHCNE_UPDATEIMAGE` (-1) sharpens app icons but not Task View; `ImmersiveColorSet` sharpens Task View and Store apps only. Both are needed.
 - `SHCNE_ASSOCCHANGED` and the `WindowMetrics` broadcast do not fix the blur. Flipping `IconSizePreference` does, but visibly, and unreliably when flipped back at once.

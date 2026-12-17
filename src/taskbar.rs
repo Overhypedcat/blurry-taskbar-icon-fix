@@ -1,35 +1,11 @@
-//! Reads the displays and makes the taskbar lay out and load its icons again.
+//! Makes the taskbar lay out and load its icons again.
 
-use crate::{logic::Displays, wide};
+use crate::wide;
 use std::ptr::null;
-use windows_sys::Win32::{
-    Foundation::{LPARAM, POINT, RECT},
-    Graphics::Gdi::{EnumDisplayMonitors, MonitorFromPoint, HDC, HMONITOR, MONITOR_DEFAULTTOPRIMARY},
-    UI::{
-        HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI},
-        Shell::{SHChangeNotify, SHCNE_UPDATEIMAGE, SHCNF_DWORD, SHCNF_FLUSHNOWAIT},
-        WindowsAndMessaging::*,
-    },
+use windows_sys::Win32::UI::{
+    Shell::{SHChangeNotify, SHCNE_UPDATEIMAGE, SHCNF_DWORD, SHCNF_FLUSHNOWAIT},
+    WindowsAndMessaging::*,
 };
-
-fn dpi(m: HMONITOR) -> Result<u32, String> {
-    let (mut x, mut y) = (0, 0);
-    let hr = unsafe { GetDpiForMonitor(m, MDT_EFFECTIVE_DPI, &mut x, &mut y) };
-    if hr != 0 { return Err(format!("Could not read a monitor's scaling (Windows error {hr:#x}).")); }
-    Ok(x)
-}
-
-unsafe extern "system" fn collect(m: HMONITOR, _: HDC, _: *mut RECT, list: LPARAM) -> i32 {
-    (*(list as *mut Vec<HMONITOR>)).push(m);
-    1
-}
-
-pub fn displays() -> Result<Displays, String> {
-    let mut list: Vec<HMONITOR> = Vec::new();
-    unsafe { EnumDisplayMonitors(std::ptr::null_mut(), null(), Some(collect), &mut list as *mut _ as LPARAM) };
-    let primary = unsafe { MonitorFromPoint(POINT { x: 0, y: 0 }, MONITOR_DEFAULTTOPRIMARY) };
-    Ok(Displays { primary_dpi: dpi(primary)?, all_dpi: list.into_iter().map(dpi).collect::<Result<_, _>>()? })
-}
 
 pub fn exists() -> bool {
     unsafe { !FindWindowW(wide("Shell_TrayWnd").as_ptr(), null()).is_null() }

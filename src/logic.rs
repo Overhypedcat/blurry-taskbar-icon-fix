@@ -1,26 +1,25 @@
 //! Decisions, free of Windows calls so they can be unit tested.
 
-/// What the icons' sharpness depends on.
-#[derive(Clone, PartialEq, Eq, Debug)]
-pub struct Displays {
-    pub primary_dpi: u32,
-    /// Scaling of every monitor, in Windows' order.
-    pub all_dpi: Vec<u32>,
+/// Wait before refresh number `done + 1` after the last sign that the taskbar may be blurred.
+/// The second pass is for monitors that are still waking up during the first.
+pub fn next_pass_ms(done: u32) -> Option<u32> {
+    match done {
+        0 => Some(1_500),
+        1 => Some(4_000),
+        _ => None,
+    }
 }
 
-/// The displays the icons were last refreshed for; None means a refresh is due.
-#[derive(Default)]
-pub struct Tracker(Option<Displays>);
-
-impl Tracker {
-    pub fn refreshed(&mut self, now: Displays) { self.0 = Some(now); }
-    pub fn invalidate(&mut self) { self.0 = None; }
-    /// Notes displays seen in passing. A quick unplug and replug ends in the old state,
-    /// but the taskbar was disturbed on the way, so any difference makes a refresh due.
-    pub fn observe(&mut self, now: &Displays) {
-        if self.0.as_ref() != Some(now) { self.invalidate(); }
+/// WM_POWERBROADCAST: the system resumed, or a screen state notice says "on" (1).
+pub fn is_wake(event: u32, screen_state: Option<u32>) -> bool {
+    const RESUME_SUSPEND: u32 = 0x7;
+    const RESUME_AUTOMATIC: u32 = 0x12;
+    const SETTING_CHANGE: u32 = 0x8013;
+    match event {
+        RESUME_SUSPEND | RESUME_AUTOMATIC => true,
+        SETTING_CHANGE => screen_state == Some(1),
+        _ => false,
     }
-    pub fn due(&self) -> bool { self.0.is_none() }
 }
 
 /// What opening the program should offer.
@@ -44,35 +43,23 @@ pub fn retry_delay_ms(failures: u32) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    fn laptop() -> Displays { Displays { primary_dpi: 120, all_dpi: vec![120] } }
-    fn docked() -> Displays { Displays { primary_dpi: 96, all_dpi: vec![120, 96] } }
 
     #[test]
-    fn refreshes_at_start_and_on_real_changes_only() {
-        let mut t = Tracker::default();
-        assert!(t.due());
-        t.refreshed(docked());
-        t.observe(&docked());
-        assert!(!t.due());
-        t.observe(&laptop());
-        assert!(t.due());
+    fn refreshes_twice_then_rests() {
+        assert!(next_pass_ms(0).is_some());
+        assert!(next_pass_ms(1) > next_pass_ms(0));
+        assert_eq!(next_pass_ms(2), None);
     }
 
     #[test]
-    fn quick_unplug_and_replug_still_refreshes() {
-        let mut t = Tracker::default();
-        t.refreshed(docked());
-        t.observe(&laptop());
-        t.observe(&docked());
-        assert!(t.due());
-    }
-
-    #[test]
-    fn rescaling_a_secondary_monitor_refreshes() {
-        let mut t = Tracker::default();
-        t.refreshed(docked());
-        t.observe(&Displays { primary_dpi: 96, all_dpi: vec![144, 96] });
-        assert!(t.due());
+    fn waking_is_recognised_but_going_dark_is_not() {
+        assert!(is_wake(0x12, None));
+        assert!(is_wake(0x7, None));
+        assert!(is_wake(0x8013, Some(1)));
+        assert!(!is_wake(0x8013, Some(0)));
+        assert!(!is_wake(0x8013, Some(2)));
+        assert!(!is_wake(0x8013, None));
+        assert!(!is_wake(0x4, None));
     }
 
     #[test]
